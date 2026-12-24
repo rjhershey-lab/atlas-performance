@@ -1,1 +1,10 @@
-const CACHE='atlas-v1-1-readability';self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./style.css?v=1.1','./app.js','./manifest.json','./icon.png']))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('atlas-')&&k!==CACHE).map(k=>caches.delete(k))))));self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===location.origin)e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
+const CACHE='atlas-v1-2-persistence';
+const FILES=['./','./index.html','./style.css?v=1.1','./app.js?v=1.2','./manifest.json','./icon.png'];
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('atlas-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',event=>{
+ if(event.request.method!=='GET'||new URL(event.request.url).origin!==location.origin||!event.request.url.startsWith(self.registration.scope))return;
+ event.respondWith(fetch(event.request).catch(async()=>{
+  const cache=await caches.open(CACHE);return (await cache.match(event.request))||(event.request.mode==='navigate'&&await cache.match('./'))||Response.error();
+ }));
+});
