@@ -1,5 +1,5 @@
-const CACHE='atlas-v1-5-training';
-const FILES=['./','./index.html','./style.css?v=1.5','./app.js?v=1.5','./manifest.json','./icon.png'];
+const CACHE='atlas-v1-6-training';
+const FILES=['./','./index.html','./style.css?v=1.6','./app.js?v=1.6','./manifest.json','./icon.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('atlas-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
